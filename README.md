@@ -37,3 +37,26 @@ Pembaruan juga dapat dilakukan secara eksplisit melalui `POST /api/auth/refresh`
   "refreshToken": "<refreshToken>"
 }
 ```
+
+## Reservasi
+
+Buat tabel `reservations` di Supabase:
+
+```sql
+create table if not exists public.reservations (
+  id uuid primary key default gen_random_uuid(),
+  nama text not null check (char_length(nama) between 2 and 100),
+  tanggal date not null,
+  jam time not null,
+  jumlah_orang integer not null check (jumlah_orang between 1 and 20),
+  created_at timestamptz not null default now()
+);
+```
+
+`POST /api/reservations` bersifat publik (form di halaman depan), body:
+
+```json
+{ "nama": "Budi", "tanggal": "2026-12-05", "jam": "19:30", "jumlah_orang": 4 }
+```
+
+`GET /api/reservations` butuh Bearer token dan menerima filter opsional `?tanggal=YYYY-MM-DD`.
