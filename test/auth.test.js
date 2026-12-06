@@ -5,6 +5,8 @@ const { after, before, test } = require("node:test");
 process.env.JWT_SECRET = "test-secret-with-more-than-32-characters";
 process.env.API_CLIENT_ID = "test-client";
 process.env.API_CLIENT_SECRET = "test-client-secret";
+process.env.SUPABASE_URL = "http://localhost:54321";
+process.env.SUPABASE_SECRET_KEY = "test-key";
 
 const app = require("../index");
 const { ACCESS_TOKEN_TTL_SECONDS } = require("../services/tokenService");
@@ -80,4 +82,11 @@ test("API requires Bearer tokens and automatically renews expired access tokens"
     headers: { authorization: `Bearer ${tokens.accessToken}` }
   });
   assert.equal(protectedUnknownRoute.status, 404);
+});
+
+test("Endpoint menu dan test-db menolak request tanpa token", async () => {
+  for (const path of ["/api/menu", "/test-db"]) {
+    const response = await fetch(`${baseUrl}${path}`);
+    assert.equal(response.status, 401, path);
+  }
 });

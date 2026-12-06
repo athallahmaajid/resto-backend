@@ -5,46 +5,12 @@ const supabase = require("./config/supabase");
 const menuRoutes = require("./routes/menuRoutes");
 require("dotenv").config();
 const authRoutes = require("./routes/authRoutes");
+const reservationRoutes = require("./routes/reservationRoutes");
 const authenticate = require("./middleware/authenticate");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-
-// Middleware
-app.use(cors());
-app.use(express.json());
-app.use("/api/menu", menuRoutes);
-
-// Halaman utama untuk mengecek server
-app.get("/", (req, res) => {
-    res.send("Backend Taste of Nusantara berjalan!");
-});
-
-// Mengecek koneksi Supabase
-app.get("/test-db", async (req, res) => {
-    try {
-        const { data, error } = await supabase
-            .from("menu")
-            .select("id")
-            .limit(1);
-
-        if (error) {
-            throw error;
-        }
-
-        res.status(200).json({
-            message: "Supabase berhasil terhubung!",
-            data: data
-        });
-
-    } catch (error) {
-        res.status(500).json({
-            message: "Koneksi Supabase gagal",
-            error: error.message
-        });
-    }
-});
 // Middleware
 app.use(
   cors({
@@ -63,8 +29,36 @@ app.get("/", (req, res) => {
 // Route Auth
 app.use("/api/auth", authRoutes);
 
-// Semua endpoint API selain route autentikasi wajib memakai Bearer token
+// Route reservasi: POST publik, GET diamankan di dalam router
+app.use("/api/reservations", reservationRoutes);
+
+// Semua endpoint API selain route autentikasi dan reservasi wajib Bearer token
 app.use("/api", authenticate);
+app.use("/api/menu", menuRoutes);
+
+// Mengecek koneksi Supabase (perlu token)
+app.get("/test-db", authenticate, async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from("menu")
+      .select("id")
+      .limit(1);
+
+    if (error) {
+      throw error;
+    }
+
+    res.status(200).json({
+      message: "Supabase berhasil terhubung!",
+      data: data
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Koneksi Supabase gagal",
+      error: error.message
+    });
+  }
+});
 
 // Endpoint tidak ditemukan (404)
 app.use((req, res) => {
