@@ -6,6 +6,7 @@ const menuRoutes = require("./routes/menuRoutes");
 require("dotenv").config();
 const authRoutes = require("./routes/authRoutes");
 const reservationRoutes = require("./routes/reservationRoutes");
+const pelangganRoutes = require("./routes/pelangganRoutes");
 const authenticate = require("./middleware/authenticate");
 
 const app = express();
@@ -32,7 +33,10 @@ app.use("/api/auth", authRoutes);
 // Route reservasi: POST publik, GET diamankan di dalam router
 app.use("/api/reservations", reservationRoutes);
 
-// Semua endpoint API selain route autentikasi dan reservasi wajib Bearer token
+// Route pelanggan: semua endpoint diamankan di dalam router (Bearer token)
+app.use("/api/pelanggan", pelangganRoutes);
+
+// Semua endpoint API selain route autentikasi, reservasi, dan pelanggan wajib Bearer token
 app.use("/api", authenticate);
 app.use("/menu", menuRoutes);
 
