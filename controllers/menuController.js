@@ -8,6 +8,7 @@ const getAllMenu = async (req, res) => {
         const { data, error } = await supabase
             .from("menu")
             .select("*")
+            .eq('status', 'on')
             .order("created_at", { ascending: false });
 
         if (error) throw error;
