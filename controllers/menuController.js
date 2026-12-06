@@ -1,4 +1,5 @@
 
+const crypto = require("node:crypto");
 const supabase = require("../config/supabase");
 
 // 1. GET - Menampilkan semua menu
@@ -103,6 +104,9 @@ const createMenu = async (req, res) => {
         const { data, error } = await supabase
             .from("menu")
             .insert([{
+                // Kolom id tidak memiliki default di database, jadi ID
+                // digenerate di sini agar insert tidak gagal.
+                id: crypto.randomUUID(),
                 nama,
                 kategori,
                 harga: Number(harga),
