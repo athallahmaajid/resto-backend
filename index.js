@@ -34,7 +34,7 @@ app.use("/api/reservations", reservationRoutes);
 
 // Semua endpoint API selain route autentikasi dan reservasi wajib Bearer token
 app.use("/api", authenticate);
-app.use("/api/menu", menuRoutes);
+app.use("/menu", menuRoutes);
 
 // Mengecek koneksi Supabase (perlu token)
 app.get("/test-db", authenticate, async (req, res) => {
